@@ -21,24 +21,6 @@
   AndroidKeyStore 的 AES-256-GCM 密钥加密后存 `MODE_PRIVATE` SharedPreferences，
   不上传任何第三方服务器（只连长安官方域名）。
 
-## 怎么拿到 APK
-
-本工程在无 Java / Android SDK 的环境里编写，**没有现成 APK**，二选一编译：
-
-### 方法一：GitHub Actions 自动编译（推荐，不用装软件）
-
-1. 把整个 `QiyuanWidget` 目录推到你自己的 GitHub 仓库（私有仓库也行）。
-2. 打开仓库的 Actions 页，`Build APK` 会自动跑（也可手动 Run workflow）。
-3. 跑完在该次运行的 Artifacts 里下载 `QiyuanWidget-debug-apk`，解压得到 `app-debug.apk`。
-4. 传到手机安装（需允许「安装未知应用」）。
-
-### 方法二：Android Studio 本地编译
-
-1. 电脑装 Android Studio，Open 打开 `QiyuanWidget` 目录，等 Gradle 同步完
-   （首次会下载 Gradle 8.7 / AGP 8.5.2 / Kotlin 1.9.24，需要联网）。
-2. 手机开 USB 调试连电脑，点 Run 直接装；或菜单 Build → Build APK(s)，
-   产物在 `app/build/outputs/apk/debug/app-debug.apk`。
-
 ## 使用步骤
 
 1. 打开 App，填手机号 → 获取验证码 → 填短信码 → 登录。
