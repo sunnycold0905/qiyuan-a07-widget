@@ -1,69 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v4 4x2: Muse设计图整张背景(单层dock)+透明热区+动态文字; 动画盖右侧点按连播; 热区FrameLayout -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/bg_widget_design" android:contentDescription="晚晚开敞篷小车，点我打开App"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="720" android:orientation="horizontal">
-            <FrameLayout android:layout_width="0dp" android:layout_weight="400" android:layout_height="match_parent"/>
-            <ImageView android:id="@+id/widget_anim" android:layout_width="0dp" android:layout_weight="600" android:layout_height="match_parent"
-                android:scaleType="centerCrop" android:src="@drawable/ic_chibi_widget_0" android:contentDescription="晚晚动画，点我动一下"/>
-        </LinearLayout>
-        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="280"/>
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <!-- 车名/锁状态动态(原Cream Cabrio/已锁定已擦除) + 右上刷新 -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="240" android:orientation="horizontal" android:paddingLeft="18dp" android:paddingTop="14dp">
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView android:fontFamily="sans-serif" android:id="@+id/widget_car_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginLeft="24dp" android:text="启源A07" android:textColor="#40335E" android:textSize="15sp" android:textStyle="bold"/>
-            </LinearLayout>
-            <TextView android:fontFamily="sans-serif" android:id="@+id/widget_lock_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginLeft="34dp" android:layout_marginTop="2dp" android:text="未刷新" android:textColor="#40335E" android:textSize="14sp" android:textStyle="bold"/>
-            <TextView android:fontFamily="sans-serif" android:id="@+id/widget_updated" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                android:gravity="end" android:text="" android:textColor="#7A7194" android:textSize="9sp"/>
-            <FrameLayout android:id="@+id/widget_refresh" android:layout_width="56dp" android:layout_height="match_parent"/>
-        </LinearLayout>
-        <!-- 续航/电量动态(原75/39已擦除,标签图标保留) -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="480" android:orientation="horizontal" android:paddingLeft="26dp">
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="52dp" android:orientation="vertical">
+<!-- v5 4x2: 插画背景 + 玻璃续航牌 + 单层玻璃dock, 6个归一按钮素材同尺寸孔洞嵌入。
+     RemoteViews白名单: FrameLayout/LinearLayout/TextView/ImageView -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_glass_card">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/bg_widget_hero"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="10dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:gravity="top" android:orientation="horizontal">
+            <LinearLayout android:layout_width="164dp" android:layout_height="wrap_content"
+                android:background="@drawable/widget_glass_card" android:orientation="vertical"
+                android:paddingLeft="12dp" android:paddingTop="8dp" android:paddingRight="12dp" android:paddingBottom="8dp">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <TextView android:id="@+id/widget_car_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="启源A07" android:textColor="#3D2F63" android:textSize="13sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/widget_lock_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginLeft="6dp" android:text="未刷新" android:textColor="#5A4A86" android:textSize="12sp"/>
+                </LinearLayout>
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                    <TextView android:fontFamily="sans-serif" android:id="@+id/widget_range" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:includeFontPadding="false" android:text="--" android:textColor="#40335E" android:textSize="40sp" android:textStyle="bold"/>
-                    <TextView android:fontFamily="sans-serif" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="3dp"
-                        android:layout_marginBottom="6dp" android:text="km" android:textColor="#40335E" android:textSize="15sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/widget_range" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="--" android:textColor="#3D2F63" android:textSize="34sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp" android:layout_marginBottom="5dp" android:text="km"
+                        android:textColor="#5A4A86" android:textSize="13sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:id="@+id/widget_battery" android:layout_width="22dp" android:layout_height="12dp"
+                        android:scaleType="fitCenter" android:src="@drawable/ic_battery_0"/>
+                    <TextView android:id="@+id/widget_soc" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp" android:text="--" android:textColor="#5A4A86" android:textSize="12sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="%" android:textColor="#5A4A86" android:textSize="12sp"/>
+                    <TextView android:id="@+id/widget_updated" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp" android:text="未更新" android:textColor="#7A6AA0" android:textSize="11sp"/>
                 </LinearLayout>
             </LinearLayout>
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10dp" android:layout_marginTop="52dp" android:orientation="vertical">
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                    <TextView android:fontFamily="sans-serif" android:id="@+id/widget_soc" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:includeFontPadding="false" android:text="--" android:textColor="#40335E" android:textSize="40sp" android:textStyle="bold"/>
-                    <TextView android:fontFamily="sans-serif" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="2dp"
-                        android:layout_marginBottom="6dp" android:text="%" android:textColor="#40335E" android:textSize="15sp" android:textStyle="bold"/>
-                </LinearLayout>
-            </LinearLayout>
-            <ImageView android:id="@+id/widget_battery" android:layout_width="1dp" android:layout_height="1dp" android:src="@drawable/ic_battery_0" android:contentDescription="剩余电量"/>
+            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <FrameLayout android:id="@+id/widget_refresh" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/widget_hole">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp"
+                    android:scaleType="centerCrop" android:src="@drawable/btn_refresh"/>
+            </FrameLayout>
         </LinearLayout>
-        <!-- 单层dock 6按钮热区 -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="280" android:orientation="horizontal" android:paddingLeft="24dp" android:paddingRight="24dp">
-            <FrameLayout android:id="@+id/widget_unlock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <FrameLayout android:id="@+id/widget_lock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <FrameLayout android:id="@+id/widget_ac" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:fontFamily="sans-serif" android:id="@+id/widget_ac_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:background="@drawable/badge_on" android:paddingLeft="6dp" android:paddingRight="6dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
-            </FrameLayout>
-            <FrameLayout android:id="@+id/widget_trunk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:fontFamily="sans-serif" android:id="@+id/widget_trunk_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:background="@drawable/badge_on" android:paddingLeft="6dp" android:paddingRight="6dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
-            </FrameLayout>
-            <FrameLayout android:id="@+id/widget_window" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:fontFamily="sans-serif" android:id="@+id/widget_window_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:background="@drawable/badge_on" android:paddingLeft="6dp" android:paddingRight="6dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
-            </FrameLayout>
-            <FrameLayout android:id="@+id/widget_search" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="72dp"
+            android:layout_marginTop="8dp" android:background="@drawable/widget_dock"
+            android:gravity="center" android:orientation="horizontal"
+            android:paddingLeft="6dp" android:paddingRight="6dp">
+<FrameLayout android:id="@+id/widget_unlock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_unlock"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="解锁" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout>
+        </FrameLayout>
+<FrameLayout android:id="@+id/widget_lock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_lock"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="闭锁" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout>
+        </FrameLayout>
+<FrameLayout android:id="@+id/widget_ac" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_ac"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="空调" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout><TextView android:id="@+id/widget_ac_badge" android:layout_width="18dp" android:layout_height="14dp" android:layout_gravity="top|end" android:background="@drawable/badge_on" android:gravity="center" android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
+        </FrameLayout>
+<FrameLayout android:id="@+id/widget_trunk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_trunk"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="后备箱" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout><TextView android:id="@+id/widget_trunk_badge" android:layout_width="18dp" android:layout_height="14dp" android:layout_gravity="top|end" android:background="@drawable/badge_on" android:gravity="center" android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
+        </FrameLayout>
+<FrameLayout android:id="@+id/widget_window" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_window"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="车窗" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout><TextView android:id="@+id/widget_window_badge" android:layout_width="18dp" android:layout_height="14dp" android:layout_gravity="top|end" android:background="@drawable/badge_on" android:gravity="center" android:text="开" android:textColor="#5A4A1F" android:textSize="9sp" android:textStyle="bold" android:visibility="gone"/>
+        </FrameLayout>
+<FrameLayout android:id="@+id/widget_search" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_find"/>
+                </FrameLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="寻车" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
+            </LinearLayout>
+        </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -20,10 +20,7 @@ import java.util.Locale
  * + 底图标排（解锁/闭锁/空调开关/后备箱开关/车窗开关/寻车）+ 右上刷新。
  * 空调/后备箱/车窗为开关键：状态记本地 Prefs（与 App 共用），指令成功后翻转，
  * 底色/图标颜色/文字随状态变。
- * 点击 goAsync() 后台执行云端指令，Toast 反馈并回读更新。
- * 动画：RemoteViews 的 AnimationDrawable 在多数桌面不自动播放，
- * 这里每次更新/点击切一帧 Q 版敞篷车图（起伏/眨眼/轮辐/速度线），
- * App 内同一组帧用 AnimationDrawable 真动画。
+ * 点击 goAsync() 后台执行云端指令，Toast 反馈并回读更新。v5 静态插画背景(动画暂缓)。
  */
 class CarWidgetProvider : AppWidgetProvider() {
 
@@ -34,15 +31,7 @@ class CarWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
-        if (intent.action == ACTION_ANIM ||
-            intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
-            // 点小车/系统更新: 连播4帧x4轮(400ms一帧), partiallyUpdate只换动画图
-            val pending = goAsync()
-            Thread {
-                try { burstAnim(ctx, 16) } finally { pending.finish() }
-            }.start()
-            return
-        }
+        if (intent.action == ACTION_ANIM) { refreshAll(ctx); return }
         // action -> 指令规格；cmd=null 表示只刷新。
         // 开关键按本地 Prefs 当前状态决定开还是关，toggle 记成功后要写入的新状态。
         val spec: Spec = when (intent.action) {
@@ -71,7 +60,6 @@ class CarWidgetProvider : AppWidgetProvider() {
             else -> return
         }
         val pending = goAsync()
-        Thread { burstAnim(ctx, 8) }.start() // 指令执行期间小车先动起来
         Thread {
             var toast: String
             try {
@@ -123,27 +111,6 @@ class CarWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.example.qiyuanwidget.ACTION_REFRESH"
         const val ACTION_ANIM = "com.example.qiyuanwidget.ACTION_ANIM"
 
-        private val ANIM_FRAMES = intArrayOf(
-            R.drawable.ic_chibi_widget_0, R.drawable.ic_chibi_widget_1,
-            R.drawable.ic_chibi_widget_2, R.drawable.ic_chibi_widget_3)
-
-        /** 连播动画: 每400ms切一帧并partiallyUpdate小部件(只换动画图, 不动文字/热区)。 */
-        fun burstAnim(ctx: Context, count: Int) {
-            val mgr = AppWidgetManager.getInstance(ctx)
-            val ids = mgr.getAppWidgetIds(ComponentName(ctx, CarWidgetProvider::class.java))
-            if (ids.isEmpty()) return
-            var frame = Prefs.getCarFrame(ctx)
-            repeat(count) {
-                frame = (frame + 1) % ANIM_FRAMES.size
-                Prefs.setCarFrame(ctx, frame)
-                val views = RemoteViews(ctx.packageName, R.layout.widget_layout)
-                views.setImageViewResource(R.id.widget_anim, ANIM_FRAMES[frame])
-                ids.forEach { mgr.partiallyUpdateAppWidget(it, views) }
-                Thread.sleep(400)
-            }
-        }
-
-
         fun refreshAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, CarWidgetProvider::class.java))
@@ -175,8 +142,6 @@ class CarWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_window, pending(ctx, ACTION_WINDOW, 5))
             views.setOnClickPendingIntent(R.id.widget_search, pending(ctx, ACTION_SEARCH, 6))
             views.setOnClickPendingIntent(R.id.widget_refresh, pending(ctx, ACTION_REFRESH, 7))
-            views.setImageViewResource(R.id.widget_anim, ANIM_FRAMES[Prefs.getCarFrame(ctx)])
-            views.setOnClickPendingIntent(R.id.widget_anim, pending(ctx, ACTION_ANIM, 8))
             // 点晚晚小车打开主界面（登录/填控车码/短信授权都在主界面）
             val open = Intent(ctx, MainActivity::class.java)
             views.setOnClickPendingIntent(
