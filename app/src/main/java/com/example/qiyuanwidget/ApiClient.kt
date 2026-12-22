@@ -150,6 +150,7 @@ object ApiClient {
         val id = extractCarId(resp.opt("data"))
             ?: throw ApiException(-2, "登录成功但没查到车辆（carId 为空）")
         Prefs.setCarId(ctx, id)
+        extractCarName(resp.opt("data"))?.let { Prefs.setApiCarName(ctx, it) }
         return id
     }
 
@@ -168,6 +169,28 @@ object ApiClient {
         return null
     }
 
+    /** car/detail 里与 carId 同对象的车名字段，取不到返回 null（显示层回退启源A07）。 */
+    private fun extractCarName(data: Any?): String? {
+        when (data) {
+            is JSONArray -> for (i in 0 until data.length()) {
+                extractCarName(data.opt(i))?.let { return it }
+            }
+            is JSONObject -> {
+                if (data.optString("carId").isNotEmpty()) {
+                    for (key in listOf("carName", "vehicleName", "nickName", "carNickName",
+                        "modelName", "seriesName", "name")) {
+                        data.optString(key).trim().takeIf { it.isNotEmpty() && it != "null" }
+                            ?.let { return it }
+                    }
+                }
+                for (key in listOf("carList", "cars", "list", "records", "carInfoList", "carInfo")) {
+                    extractCarName(data.opt(key))?.let { return it }
+                }
+            }
+        }
+        return null
+    }
+
     /** 车况：电量 soc/remainPower、续航 remainedPowerMile、锁 leftFrontDoorLock(0=已锁,1=未锁)。 */
     fun carData(ctx: Context): JSONObject {
         ensureToken(ctx)
@@ -179,17 +202,61 @@ object ApiClient {
         return resp.optJSONObject("data") ?: JSONObject()
     }
 
-    fun statusSummary(ctx: Context): String {
+    /** 解析数值并校验范围；255 等无效哨兵值、空值、非数字一律返回 null。 */
+    private fun validNumber(raw: String, min: Double, max: Double): String? {
+        val v = raw.trim().toDoubleOrNull() ?: return null
+        if (v < min || v > max) return null
+        return if (v % 1.0 == 0.0) v.toInt().toString()
+        else v.toString().trimEnd('0').trimEnd('.')
+    }
+
+    /** 结构化车况，供官方中组件式 UI 大字续航 / 电量小字 / 锁状态分别填充。 */
+    data class CarStatus(
+        val rangeKm: String?,   // remainedPowerMile，校验 0-2000，无效为 null
+        val soc: String?,       // soc/remainPower，校验 0-100（如 255 哨兵值无效）
+        val lockText: String,   // 已闭锁 / 已解锁 / 锁状态未知
+        val summary: String
+    )
+
+    fun fetchStatus(ctx: Context): CarStatus {
+        if (Prefs.getApiCarName(ctx).isEmpty()) {
+            runCatching { carId(ctx, refresh = true) } // 补取车名，失败不影响车况
+        }
         val d = carData(ctx)
-        val soc = d.optString("soc").ifEmpty { d.optString("remainPower") }
-        val mile = d.optString("remainedPowerMile")
+        // soc 优先，须在 0-100；无效（如 255 哨兵值）再试 remainPower，都无效显示 --
+        val soc = validNumber(d.optString("soc"), 0.0, 100.0)
+            ?: validNumber(d.optString("remainPower"), 0.0, 100.0)
+        val mile = validNumber(d.optString("remainedPowerMile"), 0.0, 2000.0)
         val lock = when (d.optString("leftFrontDoorLock")) {
             "0" -> "已闭锁"; "1" -> "已解锁"; else -> "锁状态未知"
         }
         val parts = mutableListOf(lock)
-        if (soc.isNotEmpty()) parts += "电量 $soc%"
-        if (mile.isNotEmpty()) parts += "续航 ${mile}km"
-        return parts.joinToString(" · ")
+        parts += if (soc != null) "电量 $soc%" else "电量 --"
+        parts += if (mile != null) "续航 ${mile}km" else "续航 --"
+        return CarStatus(mile, soc, lock, parts.joinToString(" · "))
+    }
+
+    fun statusSummary(ctx: Context): String = fetchStatus(ctx).summary
+
+    /** 车辆位置：GET /app2/api/car/location?token=&carId=，data.lat/lng + address/city。 */
+    data class CarLocation(val lat: Double, val lng: Double, val address: String)
+
+    fun carLocation(ctx: Context): CarLocation {
+        ensureToken(ctx)
+        val resp = request("GET", "/app2/api/car/location",
+            query = tokenQuery(ctx) + ("carId" to carId(ctx)))
+        val code = codeOf(resp)
+        if (code != 0 && code != -999) throw ApiException(code, "获取车辆位置失败：${msgOf(resp)}")
+        val d = resp.optJSONObject("data") ?: JSONObject()
+        val lat = d.optString("lat").ifEmpty { d.optString("latitude") }.toDoubleOrNull()
+        val lng = d.optString("lng").ifEmpty { d.optString("longitude") }.toDoubleOrNull()
+        if (lat == null || lng == null || lat == 0.0 || lng == 0.0 ||
+            lat !in -90.0..90.0 || lng !in -180.0..180.0) {
+            throw ApiException(-4, "云端没返回有效经纬度（车可能深度休眠，稍后再试）")
+        }
+        val city = d.optString("city"); val addr = d.optString("address")
+        val full = if (city.isNotEmpty() && !addr.startsWith(city)) city + addr else addr
+        return CarLocation(lat, lng, full)
     }
 
     // ---------------- 控车 ----------------
@@ -214,10 +281,13 @@ object ApiClient {
     }
 
     /**
-     * 下发指令：cmd 如 UnLockDoor / LockDoor / SearchCar。
+     * 下发指令：cmd 如 UnLockDoor / LockDoor / SearchCar / OpenTrunk / OpenWindow。
+     * extra 为指令附带参数合并进 form（如 OpenAir 必须带
+     * airStatus=1 + temperature + windLevel，CloseAir 带 airStatus=0，
+     * 参考 bilibiligta/changan-qiyuan 实测）。
      * 999=上一条未执行完，等 10 秒重试；10=vc 被消费，换新 vc 重试；1004 抛 BlockedException。
      */
-    fun control(ctx: Context, cmd: String): String {
+    fun control(ctx: Context, cmd: String, extra: Map<String, String> = emptyMap()): String {
         ensureToken(ctx)
         val pin = Prefs.getPin(ctx)
         if (pin.length != 6) throw ApiException(3, "还没保存 6 位控车码，请先在 App 里填写")
@@ -232,7 +302,7 @@ object ApiClient {
                     "cmd" to cmd,
                     "pin" to encPin,
                     "pinVerifyCode" to pinVerifyCode(ctx) // 一次一用，每轮新取
-                ))
+                ) + extra)
             lastCode = codeOf(resp)
             lastMsg = msgOf(resp)
             when (lastCode) {

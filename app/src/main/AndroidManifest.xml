@@ -18,6 +18,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".CarWidgetProvider"
             android:exported="true"
@@ -26,6 +30,10 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.example.qiyuanwidget.ACTION_UNLOCK" />
                 <action android:name="com.example.qiyuanwidget.ACTION_LOCK" />
+                <action android:name="com.example.qiyuanwidget.ACTION_AC" />
+                <action android:name="com.example.qiyuanwidget.ACTION_TRUNK" />
+                <action android:name="com.example.qiyuanwidget.ACTION_WINDOW" />
+                <action android:name="com.example.qiyuanwidget.ACTION_SEARCH" />
                 <action android:name="com.example.qiyuanwidget.ACTION_REFRESH" />
             </intent-filter>
             <meta-data

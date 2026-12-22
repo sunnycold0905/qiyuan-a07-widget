@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">启源A07小部件</string>
-    <string name="widget_desc">一键解锁/闭锁启源A07，显示电量续航锁状态</string>
+    <string name="app_name">启源A07 · 晚晚</string>
+    <string name="widget_desc">官方中组件式：大字续航、电量锁状态、晚晚Q版敞篷车，解锁闭锁空调后备箱车窗寻车</string>
 </resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小部件开关开启态：奶油黄半透明底 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp"/>
+            <solid android:color="#B3F2C94C"/>
+            <stroke android:width="1dp" android:color="#CCFFFFFF"/>
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp"/>
+            <solid android:color="#99F2C94C"/>
+            <stroke android:width="1dp" android:color="#CCFFFFFF"/>
+        </shape>
+    </item>
+</selector>

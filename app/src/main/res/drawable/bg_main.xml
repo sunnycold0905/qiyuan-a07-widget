@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 奶油黄 -> 雾紫灰 斜向渐变 + 两团柔光，像晚晚头像背景 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#FFF3D6" android:centerColor="#F3E9DC"
+                android:endColor="#CFC9DE" android:angle="315" />
+        </shape>
+    </item>
+    <item android:gravity="top|end" android:width="260dp" android:height="260dp"
+        android:top="-90dp" android:right="-70dp">
+        <shape android:shape="oval">
+            <gradient android:startColor="#66F7D774" android:endColor="#00F7D774"
+                android:type="radial" android:gradientRadius="130dp" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|start" android:width="300dp" android:height="300dp"
+        android:bottom="-110dp" android:left="-90dp">
+        <shape android:shape="oval">
+            <gradient android:startColor="#559A8BC4" android:endColor="#009A8BC4"
+                android:type="radial" android:gradientRadius="150dp" />
+        </shape>
+    </item>
+</layer-list>

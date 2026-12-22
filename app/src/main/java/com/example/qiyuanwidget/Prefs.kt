@@ -26,6 +26,14 @@ object Prefs {
     fun setPhone(ctx: Context, v: String) = sp(ctx).edit().putString("phone", v).apply()
 
     fun getCarId(ctx: Context) = sp(ctx).getString("carId", "") ?: ""
+
+    // 车名：接口 car/detail 取到的 + 用户本地改的（本地优先），都取不到显示启源A07
+    fun getApiCarName(ctx: Context) = sp(ctx).getString("apiCarName", "") ?: ""
+    fun setApiCarName(ctx: Context, v: String) = sp(ctx).edit().putString("apiCarName", v).apply()
+    fun getCustomCarName(ctx: Context) = sp(ctx).getString("customCarName", "") ?: ""
+    fun setCustomCarName(ctx: Context, v: String) = sp(ctx).edit().putString("customCarName", v).apply()
+    fun displayCarName(ctx: Context): String =
+        getCustomCarName(ctx).ifEmpty { getApiCarName(ctx) }.ifEmpty { "启源A07" }
     fun setCarId(ctx: Context, v: String) = sp(ctx).edit().putString("carId", v).apply()
 
     fun getExpiresAt(ctx: Context) = sp(ctx).getLong("expiresAt", 0L)
@@ -33,6 +41,41 @@ object Prefs {
 
     fun getStatusText(ctx: Context) = sp(ctx).getString("statusText", "未刷新") ?: "未刷新"
     fun setStatusText(ctx: Context, v: String) = sp(ctx).edit().putString("statusText", v).apply()
+
+    // 结构化车况（官方中组件式大字续航/电量/锁状态/更新时间）
+    fun getRangeKm(ctx: Context) = sp(ctx).getString("rangeKm", "--") ?: "--"
+    fun getSoc(ctx: Context) = sp(ctx).getString("soc", "--") ?: "--"
+    fun getLockText(ctx: Context) = sp(ctx).getString("lockText", "未刷新") ?: "未刷新"
+    fun getUpdatedAt(ctx: Context) = sp(ctx).getString("updatedAt", "") ?: ""
+    fun setCarStatus(ctx: Context, rangeKm: String?, soc: String?,
+                     lockText: String, summary: String, updatedAt: String) {
+        sp(ctx).edit()
+            .putString("rangeKm", rangeKm ?: "--")
+            .putString("soc", soc ?: "--")
+            .putString("lockText", lockText)
+            .putString("statusText", summary)
+            .putString("updatedAt", updatedAt)
+            .apply()
+    }
+
+    // 小部件 Q 版敞篷车帧序号：每次更新/点击切一帧（RemoteViews 帧动画不可靠时的兜底）
+    fun nextCarFrame(ctx: Context): Int {
+        val next = (sp(ctx).getInt("carFrame", 0) + 1) % 4
+        sp(ctx).edit().putInt("carFrame", next).apply()
+        return next
+    }
+    fun getCarFrame(ctx: Context) = sp(ctx).getInt("carFrame", 0) % 4
+
+    // 开关状态（空调/后备箱/车窗合并成一个开关键，App 与小部件共用，指令成功后才翻转）
+    fun getAcOn(ctx: Context) = sp(ctx).getBoolean("toggleAc", false)
+    fun setAcOn(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("toggleAc", v).apply()
+    fun getTrunkOpen(ctx: Context) = sp(ctx).getBoolean("toggleTrunk", false)
+    fun setTrunkOpen(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("toggleTrunk", v).apply()
+    fun getWindowOpen(ctx: Context) = sp(ctx).getBoolean("toggleWindow", false)
+    // 空调设定温度（气候控制 +/- 热区用，18-32℃）
+    fun getAcTemp(ctx: Context) = sp(ctx).getInt("acTemp", 24).coerceIn(18, 32)
+    fun setAcTemp(ctx: Context, v: Int) = sp(ctx).edit().putInt("acTemp", v.coerceIn(18, 32)).apply()
+    fun setWindowOpen(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("toggleWindow", v).apply()
 
     fun getToken(ctx: Context) = decrypt(sp(ctx).getString("token", null))
     fun setToken(ctx: Context, v: String?) =
@@ -48,7 +91,7 @@ object Prefs {
 
     fun clearLogin(ctx: Context) {
         sp(ctx).edit().remove("token").remove("rtoken").remove("carId")
-            .remove("expiresAt").apply()
+            .remove("expiresAt").remove("apiCarName").apply()
     }
 
     private fun secretKey(): SecretKey {
