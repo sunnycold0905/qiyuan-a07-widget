@@ -17,12 +17,13 @@ class LoginActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+        StageFit.apply(this, 976, 2192)
 
         val phone = findViewById<EditText>(R.id.phone)
         val smsCode = findViewById<EditText>(R.id.sms_code)
         val pin = findViewById<EditText>(R.id.pin)
         phone.setText(Prefs.getPhone(this))
-        if (Prefs.getPin(this).isNotEmpty()) pin.hint = "控车码已保存（重新输入可覆盖）"
+        if (Prefs.getPin(this).isNotEmpty()) pin.hint = "控车码已保存，可覆盖"
 
         findViewById<View>(R.id.back).setOnClickListener { finish() }
         findViewById<View>(R.id.send_sms).setOnClickListener {

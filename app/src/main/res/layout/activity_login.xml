@@ -1,44 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 登录页: Muse设计图整张背景 + 真实输入框叠原图输入框 + 透明热区 -->
+<!-- v4登录: Muse设计图背景(占位字/圆点已擦除,无星行智车/指纹/面容)+真实输入框对齐+透明热区 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:background="@drawable/bg_main"
     android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/bg_login_design"
-        android:contentDescription="晚晚开敞篷小车"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="43" android:orientation="horizontal">
-            <View android:id="@+id/back" android:layout_width="70dp" android:layout_height="match_parent"/>
-            <View android:id="@+id/edit_car_name" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent"/>
+    <FrameLayout android:id="@+id/stage" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"
+        android:src="@drawable/bg_login_design" android:contentDescription="晚晚"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <!-- 标题区: 左上返回热区 + 点标题改车名 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="230" android:orientation="horizontal">
+            <View android:id="@+id/back" android:layout_width="0dp" android:layout_weight="180" android:layout_height="match_parent"/>
+            <View android:id="@+id/edit_car_name" android:layout_width="0dp" android:layout_weight="820" android:layout_height="match_parent"/>
         </LinearLayout>
-        <EditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="5.2" android:layout_marginLeft="86dp" android:layout_marginRight="52dp"
-            android:background="@android:color/transparent" android:hint="请输入手机号"
-            android:inputType="phone" android:maxLength="11" android:singleLine="true"
-            android:textColor="#4A425E" android:textColorHint="#9A92B5" android:textSize="16sp"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="6.5" android:layout_marginTop="6dp" android:orientation="horizontal">
-            <EditText android:id="@+id/sms_code" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="match_parent" android:layout_marginLeft="86dp"
-                android:background="@android:color/transparent" android:hint="请输入验证码"
-                android:inputType="number" android:singleLine="true" android:textColor="#4A425E"
-                android:textColorHint="#9A92B5" android:textSize="16sp"/>
-            <View android:id="@+id/send_sms" android:layout_width="118dp" android:layout_height="match_parent"
-                android:layout_marginRight="34dp"/>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="130"/>
+        <!-- 手机号框 y~360-410‰, +86后输入 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="52" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="225" android:layout_height="match_parent"/>
+            <EditText android:id="@+id/phone" android:layout_width="0dp" android:layout_weight="600" android:layout_height="match_parent"
+                android:background="@android:color/transparent" android:gravity="center_vertical" android:hint="请输入手机号"
+                android:includeFontPadding="false" android:inputType="phone" android:maxLength="11" android:padding="0dp"
+                android:singleLine="true" android:textColor="#4A425E" android:textColorHint="#9A92B5" android:textSize="16sp"/>
+            <View android:layout_width="0dp" android:layout_weight="175" android:layout_height="match_parent"/>
         </LinearLayout>
-        <EditText android:id="@+id/pin" android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="5.2" android:layout_marginLeft="86dp" android:layout_marginRight="52dp"
-            android:layout_marginTop="6dp" android:background="@android:color/transparent"
-            android:hint="请输入6位控车码" android:inputType="numberPassword" android:maxLength="6"
-            android:singleLine="true" android:textColor="#4A425E" android:textColorHint="#9A92B5"
-            android:textSize="16sp"/>
-        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3.2"/>
-        <View android:id="@+id/login" android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="6" android:layout_marginLeft="40dp" android:layout_marginRight="40dp"/>
-        <View android:id="@+id/logout" android:layout_width="160dp" android:layout_height="0dp"
-            android:layout_weight="4" android:layout_gravity="center_horizontal"/>
-        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="21"/>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="68"/>
+        <!-- 验证码框 + 获取验证码 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="52" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="115" android:layout_height="match_parent"/>
+            <EditText android:id="@+id/sms_code" android:layout_width="0dp" android:layout_weight="420" android:layout_height="match_parent"
+                android:background="@android:color/transparent" android:gravity="center_vertical" android:hint="请输入验证码"
+                android:includeFontPadding="false" android:inputType="number" android:padding="0dp" android:singleLine="true"
+                android:textColor="#4A425E" android:textColorHint="#9A92B5" android:textSize="16sp"/>
+            <View android:id="@+id/send_sms" android:layout_width="0dp" android:layout_weight="330" android:layout_height="match_parent"/>
+            <View android:layout_width="0dp" android:layout_weight="135" android:layout_height="match_parent"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="108"/>
+        <!-- 控车码6格: 单输入框居中大字距 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="68" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="90" android:layout_height="match_parent"/>
+            <EditText android:id="@+id/pin" android:layout_width="0dp" android:layout_weight="820" android:layout_height="match_parent"
+                android:background="@android:color/transparent" android:gravity="center" android:hint="6 位控车码"
+                android:includeFontPadding="false" android:inputType="numberPassword" android:maxLength="6" android:padding="0dp"
+                android:singleLine="true" android:textColor="#4A425E" android:textColorHint="#9A92B5" android:textSize="22sp" android:letterSpacing="0.6"/>
+            <View android:layout_width="0dp" android:layout_weight="90" android:layout_height="match_parent"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="52"/>
+        <!-- 登录按钮 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="58" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="85" android:layout_height="match_parent"/>
+            <View android:id="@+id/login" android:layout_width="0dp" android:layout_weight="830" android:layout_height="match_parent"/>
+            <View android:layout_width="0dp" android:layout_weight="85" android:layout_height="match_parent"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="82"/>
+        <!-- 底部: 忘记控车码区=退出登录热区 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="40" android:orientation="horizontal">
+            <View android:id="@+id/logout" android:layout_width="0dp" android:layout_weight="500" android:layout_height="match_parent"/>
+            <View android:layout_width="0dp" android:layout_weight="500" android:layout_height="match_parent"/>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="60"/>
     </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

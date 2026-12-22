@@ -238,27 +238,6 @@ object ApiClient {
 
     fun statusSummary(ctx: Context): String = fetchStatus(ctx).summary
 
-    /** 车辆位置：GET /app2/api/car/location?token=&carId=，data.lat/lng + address/city。 */
-    data class CarLocation(val lat: Double, val lng: Double, val address: String)
-
-    fun carLocation(ctx: Context): CarLocation {
-        ensureToken(ctx)
-        val resp = request("GET", "/app2/api/car/location",
-            query = tokenQuery(ctx) + ("carId" to carId(ctx)))
-        val code = codeOf(resp)
-        if (code != 0 && code != -999) throw ApiException(code, "获取车辆位置失败：${msgOf(resp)}")
-        val d = resp.optJSONObject("data") ?: JSONObject()
-        val lat = d.optString("lat").ifEmpty { d.optString("latitude") }.toDoubleOrNull()
-        val lng = d.optString("lng").ifEmpty { d.optString("longitude") }.toDoubleOrNull()
-        if (lat == null || lng == null || lat == 0.0 || lng == 0.0 ||
-            lat !in -90.0..90.0 || lng !in -180.0..180.0) {
-            throw ApiException(-4, "云端没返回有效经纬度（车可能深度休眠，稍后再试）")
-        }
-        val city = d.optString("city"); val addr = d.optString("address")
-        val full = if (city.isNotEmpty() && !addr.startsWith(city)) city + addr else addr
-        return CarLocation(lat, lng, full)
-    }
-
     // ---------------- 控车 ----------------
     private fun encryptPin(ctx: Context, pin: String): String {
         val resp = request("GET", "/app2/api/security/key", query = tokenQuery(ctx))

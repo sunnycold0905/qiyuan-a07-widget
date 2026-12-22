@@ -35,6 +35,7 @@
                 <action android:name="com.example.qiyuanwidget.ACTION_WINDOW" />
                 <action android:name="com.example.qiyuanwidget.ACTION_SEARCH" />
                 <action android:name="com.example.qiyuanwidget.ACTION_REFRESH" />
+                <action android:name="com.example.qiyuanwidget.ACTION_ANIM" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

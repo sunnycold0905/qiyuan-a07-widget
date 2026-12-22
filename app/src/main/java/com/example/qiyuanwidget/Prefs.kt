@@ -65,6 +65,7 @@ object Prefs {
         return next
     }
     fun getCarFrame(ctx: Context) = sp(ctx).getInt("carFrame", 0) % 4
+    fun setCarFrame(ctx: Context, v: Int) = sp(ctx).edit().putInt("carFrame", v % 4).apply()
 
     // 开关状态（空调/后备箱/车窗合并成一个开关键，App 与小部件共用，指令成功后才翻转）
     fun getAcOn(ctx: Context) = sp(ctx).getBoolean("toggleAc", false)

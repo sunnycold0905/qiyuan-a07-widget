@@ -1,159 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App主页面: Muse设计图整张背景 + 透明热区 + 动态文字/小电池叠加 -->
+<!-- v4 Muse设计图整张背景+透明热区+动态文字; 动画帧盖顶部右侧自动播放; 无地图/爱车; 底栏首页/我的靠拢 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:background="@drawable/bg_main"
     android:layout_width="match_parent" android:layout_height="match_parent">
+    <FrameLayout android:id="@+id/stage" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:layout_gravity="center">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/bg_app_design"
-        android:contentDescription="晚晚开敞篷小车"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical">
-        <!-- 头部 0-16%: 车名/锁状态 + 账号热区 -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="16" android:orientation="horizontal"
-            android:paddingLeft="20dp" android:paddingTop="34dp">
-            <LinearLayout android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:orientation="vertical"
-                android:background="@drawable/glass_plaque"
-                android:paddingLeft="16dp" android:paddingRight="18dp"
-                android:paddingTop="10dp" android:paddingBottom="12dp">
-                <TextView android:id="@+id/car_name" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:includeFontPadding="false"
-                    android:text="启源A07" android:textColor="#40335E" android:shadowColor="#73FFFFFF" android:shadowRadius="2" android:shadowDy="1" android:textSize="27sp"
-                    android:textStyle="bold"/>
-                <TextView android:id="@+id/lock_state" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                    android:text="未刷新" android:textColor="#5A4E7A" android:textSize="12sp"
-                    android:textStyle="bold"/>
-            </LinearLayout>
-            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/><View android:id="@+id/account" android:layout_width="76dp" android:layout_height="match_parent"/>
+        android:scaleType="fitXY" android:src="@drawable/bg_app_design" android:contentDescription="晚晚开敞篷小车"/>
+    <!-- 动画: 顶部右侧覆盖静态车区, Handler 400ms自动循环 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="305" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="285" android:layout_height="match_parent"/>
+            <ImageView android:id="@+id/chibi_anim" android:layout_width="0dp" android:layout_weight="715"
+                android:layout_height="match_parent" android:scaleType="centerCrop"
+                android:src="@drawable/ic_chibi_car_0" android:contentDescription="晚晚开敞篷小车动画"/>
         </LinearLayout>
-        <!-- 续航牌 16-33%: 背景图续航牌已做成单层均匀玻璃, 右边大长条已删, 代码只叠文字不叠牌, 点牌刷新 -->
-        <FrameLayout android:id="@+id/refresh" android:layout_width="match_parent"
-            android:layout_height="0dp" android:layout_weight="17">
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="695"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <!-- 头部: 车名/锁状态动态叠加(原Lumi/已上锁已擦除), 右上账号热区 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="185" android:orientation="horizontal" android:paddingLeft="28dp" android:paddingTop="48dp">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/car_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:includeFontPadding="false" android:text="启源A07" android:textColor="#40335E"
+                    android:shadowColor="#73FFFFFF" android:shadowRadius="2" android:shadowDy="1" android:textSize="30sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/lock_state" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="34dp" android:layout_marginLeft="34dp" android:text="未刷新"
+                    android:textColor="#5A4E7A" android:textSize="13sp" android:textStyle="bold"/>
+            </LinearLayout>
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <View android:id="@+id/account" android:layout_width="70dp" android:layout_height="70dp"/>
+        </LinearLayout>
+        <!-- 续航/电量动态(原75/39已擦除), 点此刷新 -->
+        <FrameLayout android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="95">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_gravity="bottom|start" android:layout_marginLeft="18dp"
-                android:layout_marginBottom="18dp" android:gravity="center_vertical"
-                android:paddingLeft="16dp" android:paddingRight="16dp"
-                android:paddingTop="10dp" android:paddingBottom="12dp"
-                android:orientation="horizontal">
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:gravity="bottom" android:orientation="horizontal">
-                        <TextView android:id="@+id/range_value" android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" android:includeFontPadding="false"
-                            android:text="--" android:textColor="#40335E" android:shadowColor="#73FFFFFF" android:shadowRadius="2" android:shadowDy="1" android:textSize="34sp"
-                            android:textStyle="bold"/>
-                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_marginLeft="3dp" android:layout_marginBottom="4dp"
-                            android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                                android:includeFontPadding="false" android:text="续航"
-                                android:textColor="#5A4E7A" android:textSize="9sp" android:textStyle="bold"/>
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                                android:includeFontPadding="false" android:text="km"
-                                android:textColor="#40335E" android:shadowColor="#73FFFFFF" android:shadowRadius="2" android:shadowDy="1" android:textSize="17sp" android:textStyle="bold"/>
-                        </LinearLayout>
+                android:layout_gravity="top|start" android:layout_marginLeft="28dp" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+                        <TextView android:id="@+id/range_value" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:includeFontPadding="false" android:text="--" android:textColor="#40335E" android:textSize="36sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="3dp"
+                            android:layout_marginBottom="5dp" android:text="km" android:textColor="#40335E" android:textSize="15sp" android:textStyle="bold"/>
                     </LinearLayout>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="续航里程" android:textColor="#7A7194" android:textSize="11sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="续航里程" android:textColor="#5A4E7A" android:textSize="12sp"/>
                 </LinearLayout>
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginLeft="12dp" android:gravity="center" android:orientation="vertical">
-                    <ImageView android:id="@+id/battery" android:layout_width="36dp"
-                        android:layout_height="19dp" android:src="@drawable/ic_battery_0"
-                        android:contentDescription="剩余电量"/>
-                    <TextView android:id="@+id/soc_value" android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:layout_marginTop="3dp"
-                        android:includeFontPadding="false" android:text="--%"
-                        android:textColor="#40335E" android:shadowColor="#73FFFFFF" android:shadowRadius="2" android:shadowDy="1" android:textSize="13sp" android:textStyle="bold"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="26dp" android:orientation="vertical">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:id="@+id/soc_value" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:includeFontPadding="false" android:text="--%" android:textColor="#40335E" android:textSize="36sp" android:textStyle="bold"/>
+                        <ImageView android:id="@+id/battery" android:layout_width="34dp" android:layout_height="18dp"
+                            android:layout_marginLeft="6dp" android:src="@drawable/ic_battery_0" android:contentDescription="剩余电量"/>
+                    </LinearLayout>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="剩余电量" android:textColor="#5A4E7A" android:textSize="12sp"/>
                 </LinearLayout>
             </LinearLayout>
-            <TextView android:id="@+id/updated_at" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_gravity="bottom|end"
-                android:layout_marginRight="18dp" android:layout_marginBottom="10dp"
-                android:text="" android:textColor="#7A7194" android:textSize="10sp"/>
+            <TextView android:id="@+id/updated_at" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end" android:layout_marginRight="18dp" android:text="" android:textColor="#7A7194" android:textSize="10sp"/>
         </FrameLayout>
-        <!-- 按钮行1 33-48% -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="15" android:orientation="horizontal"
-            android:paddingLeft="18dp" android:paddingRight="18dp">
-            <View android:id="@+id/unlock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/><View android:id="@+id/lock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="35"/>
+        <!-- 按钮行1 解锁/上锁/空调/后备箱 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="115" android:orientation="horizontal" android:paddingLeft="18dp" android:paddingRight="18dp">
+            <View android:id="@+id/unlock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <View android:id="@+id/lock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
             <FrameLayout android:id="@+id/ac_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:id="@+id/ac_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:layout_marginTop="6dp"
-                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="10sp"
-                    android:textStyle="bold" android:visibility="gone"/>
+                <TextView android:id="@+id/ac_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center"
+                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp" android:text="开"
+                    android:textColor="#5A4A1F" android:textSize="10sp" android:textStyle="bold" android:visibility="gone"/>
             </FrameLayout>
             <FrameLayout android:id="@+id/trunk_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:id="@+id/trunk_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:layout_marginTop="6dp"
-                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="10sp"
-                    android:textStyle="bold" android:visibility="gone"/>
+                <TextView android:id="@+id/trunk_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center"
+                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp" android:text="开"
+                    android:textColor="#5A4A1F" android:textSize="10sp" android:textStyle="bold" android:visibility="gone"/>
             </FrameLayout>
         </LinearLayout>
-        <!-- 按钮行2 48-62% -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="14" android:orientation="horizontal"
-            android:paddingLeft="18dp" android:paddingRight="18dp">
+        <!-- 按钮行2 车窗/寻车/极速制冷/极速加热 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="115" android:orientation="horizontal" android:paddingLeft="18dp" android:paddingRight="18dp">
             <FrameLayout android:id="@+id/window_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
-                <TextView android:id="@+id/window_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|center" android:layout_marginTop="6dp"
-                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp"
-                    android:text="开" android:textColor="#5A4A1F" android:textSize="10sp"
-                    android:textStyle="bold" android:visibility="gone"/>
+                <TextView android:id="@+id/window_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center"
+                    android:background="@drawable/badge_on" android:paddingLeft="7dp" android:paddingRight="7dp" android:text="开"
+                    android:textColor="#5A4A1F" android:textSize="10sp" android:textStyle="bold" android:visibility="gone"/>
             </FrameLayout>
-            <View android:id="@+id/search_car" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/><View android:id="@+id/fast_cool" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/><View android:id="@+id/fast_heat" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <View android:id="@+id/search_car" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <View android:id="@+id/fast_cool" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+            <View android:id="@+id/fast_heat" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
         </LinearLayout>
-        <!-- 状态/气候区 62-80%: 左车辆状态(详情) 右气候控制(- 温度 +) -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="18" android:orientation="horizontal">
-            <View android:id="@+id/status_card" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                android:orientation="horizontal">
-                <View android:layout_width="0dp" android:layout_weight="2" android:layout_height="match_parent"/>
-                <View android:id="@+id/temp_down" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-                <View android:id="@+id/climate_card" android:layout_width="0dp" android:layout_weight="2" android:layout_height="match_parent"/>
-                <View android:id="@+id/temp_up" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+        <!-- 车辆状态卡 -->
+        <View android:id="@+id/status_card" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="175"/>
+        <!-- 空调控制卡: - / 温度 / + -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="205" android:orientation="vertical">
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="35"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="70" android:orientation="horizontal">
+                <View android:layout_width="0dp" android:layout_weight="130" android:layout_height="match_parent"/>
+                <View android:id="@+id/temp_down" android:layout_width="0dp" android:layout_weight="140" android:layout_height="match_parent"/>
+                <View android:id="@+id/climate_card" android:layout_width="0dp" android:layout_weight="300" android:layout_height="match_parent"/>
+                <View android:id="@+id/temp_up" android:layout_width="0dp" android:layout_weight="140" android:layout_height="match_parent"/>
+                <View android:layout_width="0dp" android:layout_weight="290" android:layout_height="match_parent"/>
             </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="100"/>
         </LinearLayout>
-        <!-- 当前位置地图卡 80-92%: 点开调 location 接口, 打开手机地图定位车辆 -->
-        <View android:id="@+id/map_card" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="12"/>
-        <!-- 底导航 92-100%: 首页刷新 / 爱车(更多控制) / 地图定位 / 我的账号 -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
-            android:layout_weight="8" android:orientation="horizontal">
-            <View android:id="@+id/nav_home" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <View android:id="@+id/nav_car" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <View android:id="@+id/nav_map" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
-            <View android:id="@+id/nav_mine" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"/>
+        <!-- 底栏 首页/我的靠拢居中 -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="80" android:orientation="horizontal">
+            <View android:layout_width="0dp" android:layout_weight="320" android:layout_height="match_parent"/>
+            <View android:id="@+id/nav_home" android:layout_width="0dp" android:layout_weight="150" android:layout_height="match_parent"/>
+            <View android:layout_width="0dp" android:layout_weight="60" android:layout_height="match_parent"/>
+            <View android:id="@+id/nav_mine" android:layout_width="0dp" android:layout_weight="150" android:layout_height="match_parent"/>
+            <View android:layout_width="0dp" android:layout_weight="320" android:layout_height="match_parent"/>
         </LinearLayout>
     </LinearLayout>
-    <!-- 风控短信授权: 1004时底部浮层(功能必需) -->
-    <LinearLayout android:id="@+id/auth_section" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_gravity="bottom"
-        android:layout_margin="16dp" android:background="@drawable/glass_card_warm"
+    <LinearLayout android:id="@+id/auth_section" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:layout_margin="16dp" android:background="@drawable/glass_card_warm"
         android:orientation="vertical" android:padding="16dp" android:visibility="gone">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="短信授权（风控时才需要，一次可用很久）"
-            android:textColor="#6B5E8F" android:textSize="13sp" android:textStyle="bold"/>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
-            <EditText android:id="@+id/auth_code" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="52dp" android:layout_marginRight="10dp"
-                android:background="@drawable/glass_input" android:hint="控车校验短信码"
-                android:inputType="number" android:paddingLeft="16dp" android:paddingRight="16dp"
-                android:singleLine="true" android:textColor="#4A425E" android:textColorHint="#9A92B5"
-                android:textSize="16sp"/>
-            <Button android:id="@+id/send_auth_sms" android:layout_width="wrap_content" android:layout_height="52dp"
-                android:background="@drawable/btn_glass" android:elevation="0dp"
-                android:paddingLeft="16dp" android:paddingRight="16dp" android:stateListAnimator="@null"
-                android:text="获取校验码" android:textColor="#4A425E" android:textSize="14sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="短信授权（风控时才需要，一次可用很久）" android:textColor="#6B5E8F" android:textSize="13sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <EditText android:id="@+id/auth_code" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:layout_marginRight="10dp"
+                android:background="@drawable/glass_input" android:hint="控车校验短信码" android:inputType="number" android:paddingLeft="16dp" android:paddingRight="16dp"
+                android:singleLine="true" android:textColor="#4A425E" android:textColorHint="#9A92B5" android:textSize="16sp"/>
+            <Button android:id="@+id/send_auth_sms" android:layout_width="wrap_content" android:layout_height="52dp" android:background="@drawable/btn_glass"
+                android:elevation="0dp" android:paddingLeft="16dp" android:paddingRight="16dp" android:stateListAnimator="@null" android:text="获取校验码" android:textColor="#4A425E" android:textSize="14sp"/>
         </LinearLayout>
-        <Button android:id="@+id/do_auth" android:layout_width="match_parent" android:layout_height="52dp"
-            android:layout_marginTop="10dp" android:background="@drawable/btn_primary"
-            android:elevation="0dp" android:stateListAnimator="@null" android:text="完成短信授权"
+        <Button android:id="@+id/do_auth" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="10dp"
+            android:background="@drawable/btn_primary" android:elevation="0dp" android:stateListAnimator="@null" android:text="完成短信授权"
             android:textColor="#5A4A1F" android:textSize="15sp" android:textStyle="bold"/>
     </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

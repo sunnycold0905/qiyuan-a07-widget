@@ -2,9 +2,7 @@ package com.example.qiyuanwidget
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -24,15 +22,31 @@ class MainActivity : Activity() {
     private lateinit var rangeValue: TextView
     private lateinit var updatedAt: TextView
     private lateinit var authSection: View
+    private lateinit var chibiAnim: ImageView
+    private var animFrame = 0
+    private val animFrames = intArrayOf(
+        R.drawable.ic_chibi_car_0, R.drawable.ic_chibi_car_1,
+        R.drawable.ic_chibi_car_2, R.drawable.ic_chibi_car_3)
+    private val animTick = object : Runnable {
+        override fun run() {
+            animFrame = (animFrame + 1) % animFrames.size
+            chibiAnim.setImageResource(animFrames[animFrame])
+            main.postDelayed(this, 400)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        StageFit.apply(this, 1008, 2240) // v4设计图比例锁定
 
         authCode = findViewById(R.id.auth_code)
         rangeValue = findViewById(R.id.range_value)
         updatedAt = findViewById(R.id.updated_at)
         authSection = findViewById(R.id.auth_section)
+        chibiAnim = findViewById(R.id.chibi_anim)
+        animFrame = Prefs.getCarFrame(this)
+        chibiAnim.setImageResource(animFrames[animFrame])
         showCachedStatus()
         findViewById<View>(R.id.account).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -48,11 +62,6 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.nav_mine).setOnClickListener {
             startActivity(Intent(this, LoginActivity::class.java))
         }
-        // 地图定位: 当前位置卡 + 底导航地图, 调 location 接口后打开手机地图
-        findViewById<View>(R.id.map_card).setOnClickListener { openCarLocation() }
-        findViewById<View>(R.id.nav_map).setOnClickListener { openCarLocation() }
-        // 爱车: 更多控制面板(座椅加热/哨兵/天窗/香氛/杀菌/方向盘加热/灯光秀/充电枪/启动熄火)
-        findViewById<View>(R.id.nav_car).setOnClickListener { showMoreControls() }
         // 车辆状态卡: 车况详情; 气候控制: 点温度开空调, +/- 调温下发
         findViewById<View>(R.id.status_card).setOnClickListener { showStatusDetail() }
         findViewById<View>(R.id.climate_card).setOnClickListener {
@@ -123,8 +132,16 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        main.removeCallbacks(animTick)
+        main.postDelayed(animTick, 400) // 晚晚小车4帧自动循环
         showCachedStatus()
         updateToggleUi() // 小部件那边切换过的话，这里同步显示
+    }
+
+    override fun onPause() {
+        super.onPause()
+        main.removeCallbacks(animTick)
+        Prefs.setCarFrame(this, animFrame)
     }
 
     private fun showCachedStatus() {
@@ -135,24 +152,6 @@ class MainActivity : Activity() {
         findViewById<ImageView>(R.id.battery).setImageResource(batteryRes(soc))
         findViewById<TextView>(R.id.lock_state).text = Prefs.getLockText(this)
         updatedAt.text = Prefs.getUpdatedAt(this)
-    }
-
-    /** 点地图: 取云端经纬度, 用 geo: 打开手机地图 App 定位车辆。 */
-    private fun openCarLocation() {
-        toast("正在获取车辆位置…")
-        runBg(null) {
-            val loc = ApiClient.carLocation(this)
-            main.post {
-                val label = Uri.encode(Prefs.displayCarName(this) +
-                    if (loc.address.isNotEmpty()) " · ${loc.address}" else "")
-                val uri = Uri.parse("geo:${loc.lat},${loc.lng}?q=${loc.lat},${loc.lng}($label)")
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
-                } catch (e: ActivityNotFoundException) {
-                    toast("没找到地图 App，车辆坐标 ${loc.lat}, ${loc.lng} ${loc.address}")
-                }
-            }
-        }
     }
 
     private fun adjustTemp(delta: Int) {
@@ -186,50 +185,6 @@ class MainActivity : Activity() {
             }
             refreshStatus()
         }
-    }
-
-    /** 更多控制: 官方接口能做的都放这里。A07 实测支持座椅加热/哨兵;
-     *  天窗/香氛/杀菌/方向盘加热/灯光秀/充电枪/启动在本车功能开关为 0,
-     *  点了车端可能报错, 以实车为准。 */
-    private fun showMoreControls() {
-        val items = arrayOf(
-            "座椅加热·主驾1档" to Triple("SeatHeating", "主驾座椅加热1档", mapOf("lfSeatStatus" to "1")),
-            "座椅加热·主驾2档" to Triple("SeatHeating", "主驾座椅加热2档", mapOf("lfSeatStatus" to "2")),
-            "座椅加热·主驾3档" to Triple("SeatHeating", "主驾座椅加热3档", mapOf("lfSeatStatus" to "3")),
-            "座椅加热·主驾关" to Triple("SeatHeating", "关主驾座椅加热", mapOf("lfSeatStatus" to "0")),
-            "座椅加热·副驾1档" to Triple("SeatHeating", "副驾座椅加热1档", mapOf("rfSeatStatus" to "1")),
-            "座椅加热·副驾2档" to Triple("SeatHeating", "副驾座椅加热2档", mapOf("rfSeatStatus" to "2")),
-            "座椅加热·副驾3档" to Triple("SeatHeating", "副驾座椅加热3档", mapOf("rfSeatStatus" to "3")),
-            "座椅加热·副驾关" to Triple("SeatHeating", "关副驾座椅加热", mapOf("rfSeatStatus" to "0")),
-            "哨兵模式·开" to Triple("setSentryMode", "开哨兵模式", mapOf("sendSentryModeSwitchSts" to "1")),
-            "哨兵模式·关" to Triple("setSentryMode", "关哨兵模式", mapOf("sendSentryModeSwitchSts" to "0")),
-            "哨兵灵敏度·低" to Triple("setSentryMode", "哨兵灵敏度低",
-                mapOf("sendSentryModeSwitchSts" to "1", "sendSentryModeSensitivity" to "0")),
-            "哨兵灵敏度·中" to Triple("setSentryMode", "哨兵灵敏度中",
-                mapOf("sendSentryModeSwitchSts" to "1", "sendSentryModeSensitivity" to "1")),
-            "哨兵灵敏度·高" to Triple("setSentryMode", "哨兵灵敏度高",
-                mapOf("sendSentryModeSwitchSts" to "1", "sendSentryModeSensitivity" to "2")),
-            "天窗起翘" to Triple("OpenDormer", "天窗起翘", emptyMap()),
-            "关天窗" to Triple("CloseDormer", "关天窗", emptyMap()),
-            "开香氛" to Triple("OpenFragrance", "开香氛", emptyMap()),
-            "关香氛" to Triple("CloseFragrance", "关香氛", emptyMap()),
-            "开智能杀菌" to Triple("openUltraVioletLight", "开智能杀菌", emptyMap()),
-            "关智能杀菌" to Triple("closeUltraVioletLight", "关智能杀菌", emptyMap()),
-            "方向盘加热·开" to Triple("SteeringWheelHeating", "开方向盘加热",
-                mapOf("steeringWheelHeating" to "0")),
-            "方向盘加热·关" to Triple("SteeringWheelHeating", "关方向盘加热",
-                mapOf("steeringWheelHeating" to "1")),
-            "音乐灯光秀" to Triple("musicLightShow", "音乐灯光秀", mapOf("openOrClose" to "1")),
-            "慢充枪解锁" to Triple("unlockChargingGun", "慢充枪解锁", emptyMap()),
-            "启动车辆" to Triple("OpenEngine", "启动车辆", emptyMap()),
-            "熄火" to Triple("CloseEngine", "熄火", emptyMap())
-        )
-        AlertDialog.Builder(this).setTitle("更多控制")
-            .setItems(items.map { it.first }.toTypedArray()) { _, which ->
-                val (cmd, label, extra) = items[which].second
-                control(cmd, label, extra)
-            }
-            .setNegativeButton("取消", null).show()
     }
 
     private fun control(cmd: String, label: String,
