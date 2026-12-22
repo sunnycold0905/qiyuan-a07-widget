@@ -51,7 +51,7 @@
 <FrameLayout android:id="@+id/widget_unlock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                 <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
-                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_unlock"/>
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_unlock_img"/>
                 </FrameLayout>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="解锁" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
             </LinearLayout>
@@ -59,7 +59,7 @@
 <FrameLayout android:id="@+id/widget_lock" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                 <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/widget_hole">
-                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_lock"/>
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:scaleType="centerCrop" android:src="@drawable/btn_lock_img"/>
                 </FrameLayout>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="闭锁" android:textColor="#43336E" android:textSize="11sp" android:textStyle="bold"/>
             </LinearLayout>

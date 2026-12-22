@@ -36,7 +36,7 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); if (::web.isInitialized) pushState() }
 
-    private fun js(code: String) = main.post { web.evaluateJavascript(code, null) }
+    private fun js(code: String) { main.post { web.evaluateJavascript(code, null) } }
     private fun toastJs(title: String, desc: String = "") =
         js("window.onNativeToast&&onNativeToast(${JSONObject.quote(title)},${JSONObject.quote(desc)})")
 
